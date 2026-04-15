@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Heart Disease Detection — Enter Details</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:'Segoe UI',system-ui,sans-serif;
+      background:#050a14;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+
+    canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+    .card{
+      position:relative;z-index:1;
+      display:flex;
+      width:860px;
+      max-width:97vw;
+      min-height:520px;
+      border-radius:22px;
+      overflow:hidden;
+      box-shadow:0 30px 80px rgba(0,0,0,0.75);
+    }
+
+    /* ── Left branding ── */
+    .brand{
+      flex:1;
+      background:linear-gradient(145deg,#1a0a2e 0%,#0f3460 60%,#16213e 100%);
+      display:flex;flex-direction:column;
+      align-items:center;justify-content:center;
+      padding:44px 32px;gap:18px;
+      position:relative;overflow:hidden;
+    }
+    .brand::after{
+      content:'';position:absolute;inset:0;
+      background:radial-gradient(circle at 50% 35%,rgba(230,57,70,0.18),transparent 65%);
+    }
+    .heart-anim{
+      font-size:5.5rem;z-index:1;
+      animation:hb 1.4s ease-in-out infinite;
+      filter:drop-shadow(0 0 24px rgba(230,57,70,0.9));
+    }
+    @keyframes hb{
+      0%,100%{transform:scale(1)}
+      14%{transform:scale(1.18)}
+      28%{transform:scale(1)}
+      42%{transform:scale(1.1)}
+      56%{transform:scale(1)}
+    }
+    .brand-title{
+      font-size:1.55rem;font-weight:800;color:#fff;
+      text-align:center;line-height:1.3;z-index:1;
+    }
+    .brand-sub{font-size:0.83rem;color:#94a3b8;text-align:center;line-height:1.7;z-index:1}
+    .features{list-style:none;z-index:1;margin-top:6px}
+    .features li{
+      font-size:0.8rem;color:#60a5fa;
+      padding:5px 0;display:flex;align-items:center;gap:9px;
+    }
+    .features li::before{content:"✦";color:#e63946;font-size:0.7rem}
+
+    /* ── Right form ── */
+    .form-side{
+      width:370px;background:#0d1526;
+      display:flex;flex-direction:column;
+      justify-content:center;
+      padding:50px 38px;gap:22px;
+    }
+    .form-head h2{font-size:1.35rem;color:#fff;font-weight:700}
+    .form-head p{font-size:0.82rem;color:#64748b;margin-top:5px}
+
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field label{
+      font-size:0.73rem;color:#94a3b8;
+      text-transform:uppercase;letter-spacing:0.6px;font-weight:600;
+    }
+    .field input{
+      background:#0a0e1a;
+      border:1.5px solid #1e2d45;
+      border-radius:9px;
+      color:#e0e6f0;
+      padding:13px 15px;
+      font-size:0.92rem;
+      transition:border-color 0.2s,box-shadow 0.2s;
+    }
+    .field input:focus{
+      outline:none;
+      border-color:#3b82f6;
+      box-shadow:0 0 0 3px rgba(59,130,246,0.18);
+    }
+    .field input::placeholder{color:#334}
+
+    .err{
+      background:rgba(239,68,68,0.1);
+      border:1px solid rgba(239,68,68,0.3);
+      border-radius:7px;padding:9px 13px;
+      font-size:0.8rem;color:#ef4444;display:none;
+    }
+
+    .enter-btn{
+      width:100%;padding:14px;
+      background:linear-gradient(135deg,#e63946,#c1121f);
+      color:#fff;border:none;border-radius:9px;
+      font-size:1rem;font-weight:700;cursor:pointer;
+      letter-spacing:0.5px;
+      transition:transform 0.15s,box-shadow 0.15s;
+      margin-top:4px;
+    }
+    .enter-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(230,57,70,0.5)}
+    .enter-btn:active{transform:translateY(0)}
+
+    .note{font-size:0.73rem;color:#334;text-align:center}
+  </style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="card">
+  <!-- Brand -->
+  <div class="brand">
+    <div class="heart-anim">❤️</div>
+    <div class="brand-title">Heart Disease<br>Detection System</div>
+    <div class="brand-sub">AI-powered cardiac analysis with<br>photorealistic 3D heart visualization</div>
+    <ul class="features">
+      <li>Angiography Video Analysis</li>
+      <li>Echocardiography Report Parsing</li>
+      <li>Real-time 3D Heart Model</li>
+      <li>Animated Blood Flow</li>
+      <li>Full Diagnostic Report</li>
+    </ul>
+  </div>
+
+  <!-- Form -->
+  <div class="form-side">
+    <div class="form-head">
+      <h2>Welcome</h2>
+      <p>Enter your details to continue</p>
+    </div>
+
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" id="nameInput" placeholder="e.g. John Smith" autocomplete="off"/>
+    </div>
+
+    <div class="field">
+      <label>Age</label>
+      <input type="number" id="ageInput" placeholder="e.g. 54" min="1" max="120"/>
+    </div>
+
+    <div class="err" id="errMsg"></div>
+
+    <button class="enter-btn" onclick="doEnter()">Enter →</button>
+
+    <div class="note">No account needed — just your name and age</div>
+  </div>
+</div>
+
+<script>
+function doEnter() {
+  const name = document.getElementById("nameInput").value.trim();
+  const age  = document.getElementById("ageInput").value.trim();
+  const err  = document.getElementById("errMsg");
+  err.style.display = "none";
+
+  if (!name) { err.textContent = "Please enter your name."; err.style.display = "block"; return; }
+  if (!age || age < 1 || age > 120) { err.textContent = "Please enter a valid age."; err.style.display = "block"; return; }
+
+  // Store in sessionStorage and go to dashboard
+  sessionStorage.setItem("patient_name", name);
+  sessionStorage.setItem("patient_age",  age);
+  window.location.href = "/dashboard";
+}
+
+// Enter key
+document.addEventListener("keydown", e => { if (e.key === "Enter") doEnter(); });
+
+// Animated background
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+const pts = Array.from({length:50}, () => ({
+  x: Math.random()*canvas.width, y: Math.random()*canvas.height,
+  vx: (Math.random()-.5)*.45, vy: (Math.random()-.5)*.45,
+  r: Math.random()*2+.5, a: Math.random()*.4+.1
+}));
+(function draw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  pts.forEach(p => {
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0)p.x=canvas.width; if(p.x>canvas.width)p.x=0;
+    if(p.y<0)p.y=canvas.height; if(p.y>canvas.height)p.y=0;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(230,57,70,${p.a})`; ctx.fill();
+  });
+  for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+    const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y, d=Math.sqrt(dx*dx+dy*dy);
+    if(d<130){ ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y);
+      ctx.strokeStyle=`rgba(59,130,246,${.07*(1-d/130)})`; ctx.lineWidth=.6; ctx.stroke(); }
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

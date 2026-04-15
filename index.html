@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Heart Disease Detection System</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">❤️</div>
+  <div>
+    <h1>Heart Disease Detection System</h1>
+    <p>AI-powered cardiac analysis with 3D visualization</p>
+  </div>
+</div>
+
+<div class="main-layout">
+
+  <!-- LEFT: Input Panel -->
+  <div class="panel input-panel">
+    <h2>📋 Patient Reports</h2>
+
+    <div class="form-group">
+      <label>Echocardiography Report</label>
+      <textarea id="echoReport" rows="9" placeholder="Paste echocardiography report here...
+Example:
+EF: 45%
+LVEDD: 62mm
+LVESD: 48mm
+IVS: 14mm
+LVPW: 13mm
+LA: 44mm
+E wave: 0.5 m/s
+A wave: 0.7 m/s
+Findings: Mildly dilated left ventricle with reduced systolic function. Mild mitral regurgitation noted."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Coronary Angiography Report</label>
+      <textarea id="angioReport" rows="9" placeholder="Paste angiography report here...
+Example:
+Left main: Normal
+LAD: 80% stenosis in proximal segment
+LCX: 50% stenosis mid segment
+RCA: 30% stenosis
+Findings: Significant LAD disease. Moderate LCX involvement. Consider revascularization."></textarea>
+    </div>
+
+    <button class="analyze-btn" onclick="analyzeReports()">
+      🔬 Analyze &amp; Generate Report
+    </button>
+
+    <div id="loadingMsg" class="loading hidden">
+      <div class="spinner"></div> Analyzing cardiac data...
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <h3>3D Color Legend</h3>
+      <div class="legend-item"><span class="dot green"></span> Normal</div>
+      <div class="legend-item"><span class="dot yellow"></span> Mild</div>
+      <div class="legend-item"><span class="dot orange"></span> Moderate</div>
+      <div class="legend-item"><span class="dot red"></span> Severe / Critical</div>
+    </div>
+
+    <!-- Anatomy Reference -->
+    <div class="anatomy-ref">
+      <h3>Heart Anatomy Reference</h3>
+      <div class="anatomy-grid">
+        <div class="anatomy-item">
+          <strong>Chambers</strong>
+          <ul>
+            <li>Right Atrium (RA)</li>
+            <li>Right Ventricle (RV)</li>
+            <li>Left Atrium (LA)</li>
+            <li>Left Ventricle (LV)</li>
+          </ul>
+        </div>
+        <div class="anatomy-item">
+          <strong>Valves</strong>
+          <ul>
+            <li>Tricuspid (RA→RV)</li>
+            <li>Pulmonary (RV→PA)</li>
+            <li>Mitral (LA→LV)</li>
+            <li>Aortic (LV→Aorta)</li>
+          </ul>
+        </div>
+        <div class="anatomy-item">
+          <strong>Coronary Arteries</strong>
+          <ul>
+            <li>LAD (anterior)</li>
+            <li>LCX (lateral)</li>
+            <li>RCA (inferior)</li>
+          </ul>
+        </div>
+        <div class="anatomy-item">
+          <strong>Major Vessels</strong>
+          <ul>
+            <li>Aorta</li>
+            <li>Pulmonary Artery</li>
+            <li>Superior Vena Cava</li>
+            <li>Inferior Vena Cava</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER: 3D Heart -->
+  <div class="panel viz-panel">
+    <h2>🫀 3D Heart Visualization</h2>
+    <div id="heartContainer"></div>
+    <div id="structureLabel" class="structure-label">Hover over a structure</div>
+    <div id="diseaseCards" class="disease-cards hidden"></div>
+  </div>
+
+  <!-- RIGHT: Report Output -->
+  <div class="panel report-panel">
+    <h2>📄 Diagnostic Report</h2>
+    <div id="reportOutput" class="report-output">
+      <div class="placeholder-msg">
+        <div style="font-size:3rem">🏥</div>
+        <p>Enter patient reports and click <strong>Analyze</strong> to generate a full cardiac diagnostic report with 3D visualization.</p>
+      </div>
+    </div>
+    <button id="copyBtn" class="copy-btn hidden" onclick="copyReport()">📋 Copy Report</button>
+  </div>
+
+</div>
+
+<script src="/static/js/heart3d.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

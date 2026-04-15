@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Heart Disease Detection System</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="/static/css/dashboard.css"/>
+</head>
+<body>
+
+<!-- ── Navbar ──────────────────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="nav-heart">❤️</span>
+    Heart Disease Detection System
+  </div>
+  <div class="nav-right">
+    <div class="nav-user" id="navUser"></div>
+    <button class="logout-btn" onclick="goBack()">← Change Patient</button>
+  </div>
+</nav>
+
+<div class="app-layout">
+
+  <!-- ═══ LEFT SIDEBAR ════════════════════════════════════════════════════ -->
+  <aside class="sidebar">
+
+    <!-- ── TAB BUTTONS ─────────────────────────────────────── -->
+    <div class="input-tabs">
+      <button class="itab active" id="tab_angio" onclick="switchTab('angio')">
+        🩺 Angiography
+      </button>
+      <button class="itab" id="tab_echo" onclick="switchTab('echo')">
+        🫀 Echocardiography
+      </button>
+    </div>
+
+    <!-- ══ ANGIOGRAPHY PANEL ══════════════════════════════════ -->
+    <div class="tab-panel" id="panel_angio">
+
+      <div class="panel-badge angio-badge">Coronary Angiography</div>
+
+      <!-- Video upload -->
+      <div class="upload-section">
+        <div class="upload-label">
+          📹 Angiography Videos
+          <span class="count-badge" id="angioBadge" style="display:none">0</span>
+        </div>
+        <div class="upload-zone" id="angioZone"
+             onclick="document.getElementById('angioVideoInput').click()">
+          <div class="uz-icon">🎥</div>
+          <div class="uz-text">Drop angiography videos here</div>
+          <div class="uz-hint">MP4, AVI, MOV, WebM · Multiple allowed</div>
+          <input type="file" id="angioVideoInput" accept="video/*" multiple
+                 style="display:none" onchange="handleUpload('angio', this)"/>
+        </div>
+        <div id="angioVideoList" class="video-list"></div>
+      </div>
+
+      <!-- Text report -->
+      <div class="report-label">📋 Angiography Report Text</div>
+      <textarea class="report-input" id="angioReport" rows="7"
+        placeholder="LAD: 80% stenosis proximal segment&#10;LCX: 50% stenosis mid segment&#10;RCA: 30% stenosis distal&#10;Left main: Normal&#10;&#10;Findings: Significant LAD disease. Moderate LCX involvement. Consider revascularization."></textarea>
+
+    </div>
+
+    <!-- ══ ECHOCARDIOGRAPHY PANEL ══════════════════════════════ -->
+    <div class="tab-panel hidden" id="panel_echo">
+
+      <div class="panel-badge echo-badge">Echocardiography &amp; Colour Doppler</div>
+
+      <!-- Video upload -->
+      <div class="upload-section">
+        <div class="upload-label">
+          📹 Echo Videos
+          <span class="count-badge" id="echoBadge" style="display:none">0</span>
+        </div>
+        <div class="upload-zone" id="echoZone"
+             onclick="document.getElementById('echoVideoInput').click()">
+          <div class="uz-icon">🫀</div>
+          <div class="uz-text">Drop echocardiography videos here</div>
+          <div class="uz-hint">2D Echo, Colour Doppler · Multiple allowed</div>
+          <input type="file" id="echoVideoInput" accept="video/*" multiple
+                 style="display:none" onchange="handleUpload('echo', this)"/>
+        </div>
+        <div id="echoVideoList" class="video-list"></div>
+      </div>
+
+      <!-- Text report -->
+      <div class="report-label">📋 Echo Report Text</div>
+      <textarea class="report-input" id="echoReport" rows="8"
+        placeholder="EF: 60%&#10;LVIDd: 4.3cm&#10;LVISd: 3.1cm&#10;IVS: 1.0cm&#10;LVPW: 1.0cm&#10;LA (AP): 4.3cm&#10;MVA: 1.8 cm2&#10;AVA: 2.8 cm2&#10;E wave: 1.3 m/s&#10;A wave: 0.7 m/s&#10;&#10;Mitral Valve: Thickened, AML doming&#10;Aortic Valve: Thickened&#10;Left Atrium: Dilated&#10;Findings: Mitral stenosis with calcified leaflets"></textarea>
+      <div class="valve-hint">
+        💡 <strong>MVA</strong> Normal: 4–6 cm² &nbsp;|&nbsp;
+           <strong>AVA</strong> Normal: 2.5–3.5 cm² &nbsp;|&nbsp;
+           <strong>EF</strong> Normal: 55–70%
+      </div>
+
+    </div>
+
+    <!-- ── ANALYZE BUTTON ──────────────────────────────────── -->
+    <button class="analyze-btn" id="analyzeBtn" onclick="runAnalysis()">
+      🔬 Analyze &amp; Generate Report
+    </button>
+
+    <div id="loadingBar"  class="loading-bar hidden">
+      <div class="loading-fill" id="loadingFill"></div>
+    </div>
+    <div id="loadingText" class="loading-text hidden">Analyzing cardiac data…</div>
+
+    <!-- Input summary -->
+    <div class="input-summary" id="inputSummary" style="display:none">
+      <div class="is-row" id="is_angio"></div>
+      <div class="is-row" id="is_echo"></div>
+    </div>
+
+    <!-- Color legend -->
+    <div class="legend-box">
+      <div class="legend-title">3D Color Key</div>
+      <div class="legend-row"><span class="ldot green"></span>Normal</div>
+      <div class="legend-row"><span class="ldot yellow"></span>Mild abnormality</div>
+      <div class="legend-row"><span class="ldot orange"></span>Moderate disease</div>
+      <div class="legend-row"><span class="ldot red"></span>Severe / Critical</div>
+    </div>
+
+  </aside>
+
+  <!-- ═══ CENTER: 3D Heart ════════════════════════════════════════════════ -->
+  <main class="heart-stage">
+    <div class="stage-header">
+      <span class="stage-title">🫀 3D Heart — Interactive Anatomy</span>
+      <div class="stage-controls">
+        <button class="ctrl-btn" onclick="resetView()">⟳ Reset</button>
+        <button class="ctrl-btn" onclick="toggleBloodFlow()" id="bfBtn">💉 Blood: ON</button>
+        <button class="ctrl-btn" onclick="toggleExplode()" id="explodeBtn">💥 Explode</button>
+        <span class="ctrl-hint">🖱 Drag · Scroll zoom</span>
+      </div>
+    </div>
+
+    <div id="heartContainer"></div>
+    <div id="hoverLabel" class="hover-label">Hover over a structure to identify it</div>
+
+    <!-- Layer panel -->
+    <div class="layer-panel">
+      <div class="explode-row">
+        <span class="explode-label">💥 Explode</span>
+        <input type="range" id="explodeSlider" min="0" max="100" value="0"
+               oninput="setExplode(this.value)" class="explode-slider"/>
+        <span class="explode-val" id="explodeVal">0%</span>
+        <button class="reset-btn" onclick="resetExplode()">Reset</button>
+      </div>
+      <div class="layer-grid">
+        <div class="layer-item" id="layer_pericardium">
+          <button class="eye-btn" onclick="toggleLayer('pericardium')">👁</button>
+          <div class="layer-dot" style="background:#2a3850"></div>
+          <span class="layer-name">Pericardium</span>
+        </div>
+        <div class="layer-item" id="layer_epicardial_fat">
+          <button class="eye-btn" onclick="toggleLayer('epicardial_fat')">👁</button>
+          <div class="layer-dot" style="background:#c8a040"></div>
+          <span class="layer-name">Epicardial Fat</span>
+        </div>
+        <div class="layer-item" id="layer_myocardium">
+          <button class="eye-btn" onclick="toggleLayer('myocardium')">👁</button>
+          <div class="layer-dot" style="background:#b83030"></div>
+          <span class="layer-name">Myocardium</span>
+        </div>
+        <div class="layer-item" id="layer_atria">
+          <button class="eye-btn" onclick="toggleLayer('atria')">👁</button>
+          <div class="layer-dot" style="background:#d06878"></div>
+          <span class="layer-name">Atria</span>
+        </div>
+        <div class="layer-item" id="layer_valves">
+          <button class="eye-btn" onclick="toggleLayer('valves')">👁</button>
+          <div class="layer-dot" style="background:#e8d888"></div>
+          <span class="layer-name">Valves ×4</span>
+        </div>
+        <div class="layer-item" id="layer_vessels">
+          <button class="eye-btn" onclick="toggleLayer('vessels')">👁</button>
+          <div class="layer-dot" style="background:#8898c0"></div>
+          <span class="layer-name">Vessels</span>
+        </div>
+        <div class="layer-item" id="layer_coronary">
+          <button class="eye-btn" onclick="toggleLayer('coronary')">👁</button>
+          <div class="layer-dot" style="background:#cc2828"></div>
+          <span class="layer-name">Coronary</span>
+        </div>
+        <div class="layer-item" id="layer_blood_flow">
+          <button class="eye-btn" onclick="toggleLayer('blood_flow')">👁</button>
+          <div class="layer-dot" style="background:#ff2020"></div>
+          <span class="layer-name">Blood Flow</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="diseaseCards" class="disease-cards"></div>
+  </main>
+
+  <!-- ═══ RIGHT: Report ════════════════════════════════════════════════════ -->
+  <aside class="report-side">
+    <div class="report-header">
+      <span>📄 Echocardiography &amp; Colour Doppler Report</span>
+      <div style="display:flex;gap:6px">
+        <button class="copy-btn" id="printBtn" onclick="printReport()" style="display:none">🖨 Print</button>
+        <button class="copy-btn" id="copyBtn"  onclick="copyReport()"  style="display:none">📋 Copy</button>
+      </div>
+    </div>
+    <div id="reportOutput" class="report-output">
+      <div class="report-placeholder">
+        <div style="font-size:3rem">🏥</div>
+        <p>Use the <strong>Angiography</strong> or <strong>Echocardiography</strong> tabs to upload videos and enter report data, then click <strong>Analyze</strong>.</p>
+        <p style="margin-top:10px;font-size:0.74rem;color:#334">Tip: <kbd>Ctrl+Enter</kbd></p>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script src="/static/js/heart3d_v2.js"></script>
+<script src="/static/js/dashboard.js"></script>
+<script>
+  const pName = sessionStorage.getItem('patient_name') || '';
+  const pAge  = sessionStorage.getItem('patient_age')  || '';
+  if (!pName) window.location.href = '/';
+  document.getElementById('navUser').innerHTML =
+    `<div class="user-avatar">${pName[0]?.toUpperCase()}</div>
+     <div><div class="user-name">${pName}</div>
+          <div class="user-role">Age: ${pAge}</div></div>`;
+  function goBack() { sessionStorage.clear(); window.location.href = '/'; }
+</script>
+</body>
+</html>
